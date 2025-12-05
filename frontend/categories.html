@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categorii - IRI</title>
+    <link rel="stylesheet" href="styles/styles.css">
+    <link rel="stylesheet" href="styles/dropdown.css">
+    <link rel="stylesheet" href="styles/mobile-menu.css">
+    <link rel="stylesheet" href="styles/nav-icons.css">
+    <link rel="stylesheet" href="styles/enhanced-navbar.css">
+    <link rel="stylesheet" href="styles/categories.css">
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <div class="logo">
+                <span class="logo-star">★</span>
+                <span class="logo-text">IRI</span>
+            </div>
+            <div class="logo-details">
+                <span class="logo-subtitle">I Rate It!</span>
+                <div class="logo-stars">
+                    <span>★</span>
+                    <span>★</span>
+                    <span>★</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mobile-menu-toggle" aria-label="Toggle mobile menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        
+        <nav>
+            <ul id="navigation-menu">
+                <li><a href="index.html">Acasă</a></li>
+                <li><a href="top-rated.html">Top Rated</a></li>
+                <li><a href="categories.html" class="active">Categorii</a></li>
+                <li id="add-entity-nav" style="display: none;"><a href="add-entity.html">Adaugă entitate</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li id="profile-nav" style="display: none;"><a href="profile.html">Profil</a></li>
+                <li id="logout-nav" style="display: none;"><a href="#" onclick="logout()">Logout (<span id="username-display"></span>)</a></li>
+                <li id="login-nav"><a href="login.html"><i class="nav-icon login-icon"></i>Login</a></li>
+                <li id="register-nav"><a href="register.html"><i class="nav-icon register-icon"></i>Register</a></li>
+                
+                <li id="admin-dropdown" class="dropdown" style="display: none;">
+                    <a href="#" class="dropdown-toggle">
+                        <i class="nav-icon admin-icon"></i>Admin <span class="caret">▼</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="../backend/controller/admin-entities.php">Entități</a></li>
+                        <li><a href="../backend/controller/admin-reviews.php">Recenzii</a></li>
+                        <li><a href="import.html">Import/Export</a></li>
+                    </ul>
+                </li>
+                
+                <li><a href="documentation.html" class="doc-link">📄 Docs</a></li>
+            </ul>
+        </nav>
+        <div class="mobile-nav-overlay"></div>
+    </header>
+
+    <main class="categories-container">
+        <h1 class="page-title">Categorii</h1>
+        
+        <div id="loading-message" class="loading-section">
+            <p>Se încarcă categoriile...</p>
+        </div>
+
+        <div id="categories-content" style="display: none;">
+            <!-- Categories will be populated here -->
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; <span id="current-year"></span> IRI - I Rate It! Toate drepturile rezervate.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script src="ajax.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        // Set current year
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+        
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuthStatus();
+            loadAllCategories();
+            showFooterWhenReady();
+        });
+        
+        function loadAllCategories() {
+            fetch('../backend/api/entities.php?action=categories')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        displayCategoriesWithEntities(data.categories);
+                    } else {
+                        document.getElementById('loading-message').textContent = 'Eroare la încărcarea categoriilor.';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading categories:', error);
+                    document.getElementById('loading-message').textContent = 'Eroare la încărcarea categoriilor.';
+                });
+        }
+        
+        function displayCategoriesWithEntities(categories) {
+            // Hide loading message
+            document.getElementById('loading-message').style.display = 'none';
+            
+            // Show content
+            document.getElementById('categories-content').style.display = 'block';
+            
+            const categoryNames = {
+                'profesie': 'Profesii',
+                'institutie': 'Instituții',
+                'companie': 'Companii',
+                'produs': 'Produse',
+                'serviciu': 'Servicii'
+            };
+            
+            // Load entities for each category
+            const promises = categories.map(category => 
+                fetch(`../backend/api/entities.php?action=by-category&category=${category}`)
+                    .then(response => response.json())
+                    .then(data => ({
+                        category: category,
+                        entities: data.success ? data.entities : []
+                    }))
+            );
+            
+            Promise.all(promises)
+                .then(categoryData => {
+                    const container = document.getElementById('categories-content');
+                    
+                    const categoriesHTML = categoryData.map(({ category, entities }) => {
+                        const displayName = categoryNames[category] || category.charAt(0).toUpperCase() + category.slice(1);
+                        const entityCount = entities.length;
+                        
+                        const entitiesHTML = entities.map(entity => `
+                            <div class="entity-card">
+                                <div class="entity-header">
+                                    <h3 class="entity-name">
+                                        <a href="entity-detail.html?id=${entity.id}">${escapeHtml(entity.name)}</a>
+                                    </h3>
+                                    <span class="entity-category">${categoryNames[entity.category] || entity.category.charAt(0).toUpperCase() + entity.category.slice(1)}</span>
+                                </div>
+                                
+                                <div class="entity-rating">
+                                    <div class="stars">${generateStars(entity.avg_rating)}</div>
+                                    <span class="rating-value">${parseFloat(entity.avg_rating).toFixed(1)}</span>
+                                </div>
+                                
+                                <p class="entity-description">
+                                    ${escapeHtml(entity.description ? 
+                                        (entity.description.length > 100 ? 
+                                            entity.description.substring(0, 100) + '...' : 
+                                            entity.description) : 
+                                        'Fără descriere disponibilă')}
+                                </p>
+                                
+                                <div class="entity-actions">
+                                    <a href="entity-detail.html?id=${entity.id}" class="details-btn">VEZI DETALII →</a>
+                                </div>
+                            </div>
+                        `).join('');
+                        
+                        return `
+                            <div class="category-section">
+                                <div class="category-header">
+                                    <h2 class="category-title">${displayName}</h2>
+                                    <span class="entity-count">${entityCount}</span>
+                                </div>
+                                
+                                <div class="entities-grid">
+                                    ${entitiesHTML || '<p class="no-entities">Nu există entități în această categorie.</p>'}
+                                </div>
+                                
+                                <div class="export-actions">
+                                    <button class="export-btn" onclick="exportCategory('${category}', 'csv')">Exportă CSV</button>
+                                    <button class="export-btn" onclick="exportCategory('${category}', 'pdf')">Exportă PDF</button>
+                                    <button class="export-btn" onclick="exportCategory('${category}', 'rss')">Flux RSS</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                    
+                    container.innerHTML = categoriesHTML;
+                })
+                .catch(error => {
+                    console.error('Error loading category entities:', error);
+                    document.getElementById('loading-message').textContent = 'Eroare la încărcarea entităților.';
+                });
+        }
+        
+        // Export function
+        function exportCategory(category, format) {
+            const params = new URLSearchParams({
+                action: 'export',
+                category: category,
+                format: format
+            });
+            
+            if (format === 'rss') {
+                window.open(`../frontend/rss.php?${params.toString()}`, '_blank');
+            } else {
+                window.location.href = `../frontend/export.php?${params.toString()}`;
+            }
+        }
+        
+        // Helper functions
+        function generateStars(rating) {
+            const rate = parseFloat(rating) || 0;
+            const fullStars = Math.floor(rate);
+            const hasHalfStar = rate % 1 >= 0.5;
+            const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
+            
+            return '★'.repeat(fullStars) + 
+                   (hasHalfStar ? '☆' : '') + 
+                   '☆'.repeat(emptyStars);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+        }
+
+    </script>
+</body>
+</html> 

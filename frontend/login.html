@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - IRI</title>
+    <link rel="stylesheet" href="styles/styles.css">
+    <link rel="stylesheet" href="styles/dropdown.css">
+    <link rel="stylesheet" href="styles/mobile-menu.css">
+    <link rel="stylesheet" href="styles/nav-icons.css">
+    <link rel="stylesheet" href="styles/enhanced-navbar.css">
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <div class="logo">
+                <span class="logo-star">★</span>
+                <span class="logo-text">IRI</span>
+            </div>
+            <div class="logo-details">
+                <span class="logo-subtitle">I Rate It!</span>
+                <div class="logo-stars">
+                    <span>★</span>
+                    <span>★</span>
+                    <span>★</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mobile-menu-toggle" aria-label="Toggle mobile menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        
+        <nav>
+            <ul id="navigation-menu">
+                <li><a href="index.html">Acasă</a></li>
+                <li><a href="top-rated.html">Top Rated</a></li>
+                <li><a href="categories.html">Categorii</a></li>
+                <li id="add-entity-nav" style="display: none;"><a href="add-entity.html">Adaugă entitate</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li id="profile-nav" style="display: none;"><a href="profile.html">Profil</a></li>
+                <li id="logout-nav" style="display: none;"><a href="#" onclick="logout()">Logout (<span id="username-display"></span>)</a></li>
+                <li id="login-nav"><a href="login.html" class="active"><i class="nav-icon login-icon"></i>Login</a></li>
+                <li id="register-nav"><a href="register.html"><i class="nav-icon register-icon"></i>Register</a></li>
+                
+                <li id="admin-dropdown" class="dropdown" style="display: none;">
+                    <a href="#" class="dropdown-toggle">
+                        <i class="nav-icon admin-icon"></i>Admin <span class="caret">▼</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="../backend/controller/admin-entities.php">Entități</a></li>
+                        <li><a href="../backend/controller/admin-reviews.php">Recenzii</a></li>
+                        <li><a href="import.html">Import/Export</a></li>
+                    </ul>
+                </li>
+                
+                <li><a href="documentation.html" class="doc-link">📄 Docs</a></li>
+            </ul>
+        </nav>
+        <div class="mobile-nav-overlay"></div>
+    </header>
+
+    <main>
+        <section class="auth-form">
+            <h2>Login</h2>
+            
+            <div id="login-error" class="alert alert-error" style="display: none;"></div>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Parolă:</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">
+                        <span>★</span>
+                        Autentificare
+                    </button>
+                </div>
+            </form>
+            
+            <div class="auth-links">
+                <p>Nu ai cont? <a href="register.html">Înregistrează-te</a></p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; <span id="current-year"></span> IRI - I Rate It! Toate drepturile rezervate.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script src="ajax.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        // Set current year
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+        
+        // Check if already logged in
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuthStatus();
+            
+            // If already logged in, redirect to home
+            fetch('../backend/api/auth.php?action=check')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.logged_in) {
+                        window.location.href = 'index.html';
+                    }
+                })
+                .catch(error => console.error('Auth check error:', error));
+            
+            // Setup form submission
+            document.getElementById('login-form').addEventListener('submit', handleLogin);
+            showFooterWhenReady();
+        });
+        
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                showError('Vă rugăm să introduceți atât username cât și parola.');
+                return;
+            }
+            
+            const loginData = {
+                action: 'login',
+                username: username,
+                password: password
+            };
+            
+            fetch('../backend/api/auth.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(loginData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Login successful, redirect to home
+                    window.location.href = 'index.html';
+                } else {
+                    showError(data.error || 'Eroare la autentificare');
+                }
+            })
+            .catch(error => {
+                console.error('Login error:', error);
+                showError('Eroare la conectarea cu serverul');
+            });
+        }
+        
+        function showError(message) {
+            const errorDiv = document.getElementById('login-error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html> 

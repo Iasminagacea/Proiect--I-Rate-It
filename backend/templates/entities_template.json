@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Example Entity 1",
+    "category": "Food",
+    "description": "This is an example entity description for a restaurant"
+  },
+  {
+    "name": "Example Entity 2",
+    "category": "Technology",
+    "description": "This is an example entity description for a technology product"
+  },
+  {
+    "name": "Example Entity 3",
+    "category": "Books",
+    "description": "This is an example entity description for a book"
+  }
+]

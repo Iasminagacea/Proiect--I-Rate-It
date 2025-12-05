@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adaugă Entitate - IRI</title>
+    <link rel="stylesheet" href="styles/styles.css">
+    <link rel="stylesheet" href="styles/dropdown.css">
+    <link rel="stylesheet" href="styles/mobile-menu.css">
+    <link rel="stylesheet" href="styles/nav-icons.css">
+    <link rel="stylesheet" href="styles/enhanced-navbar.css">
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <div class="logo">
+                <span class="logo-star">★</span>
+                <span class="logo-text">IRI</span>
+            </div>
+            <div class="logo-details">
+                <span class="logo-subtitle">I Rate It!</span>
+                <div class="logo-stars">
+                    <span>★</span>
+                    <span>★</span>
+                    <span>★</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mobile-menu-toggle" aria-label="Toggle mobile menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        
+        <nav>
+            <ul id="navigation-menu">
+                <li><a href="index.html">Acasă</a></li>
+                <li><a href="top-rated.html">Top Rated</a></li>
+                <li><a href="categories.html">Categorii</a></li>
+                <li id="add-entity-nav" style="display: none;"><a href="add-entity.html" class="active">Adaugă entitate</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li id="profile-nav" style="display: none;"><a href="profile.html">Profil</a></li>
+                <li id="logout-nav" style="display: none;"><a href="#" onclick="logout()">Logout (<span id="username-display"></span>)</a></li>
+                <li id="login-nav"><a href="login.html"><i class="nav-icon login-icon"></i>Login</a></li>
+                <li id="register-nav"><a href="register.html"><i class="nav-icon register-icon"></i>Register</a></li>
+                
+                <li id="admin-dropdown" class="dropdown" style="display: none;">
+                    <a href="#" class="dropdown-toggle">
+                        <i class="nav-icon admin-icon"></i>Admin <span class="caret">▼</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="../backend/controller/admin-entities.php">Entități</a></li>
+                        <li><a href="../backend/controller/admin-reviews.php">Recenzii</a></li>
+                        <li><a href="import.html">Import/Export</a></li>
+                    </ul>
+                </li>
+                
+                <li><a href="documentation.html" class="doc-link">📄 Docs</a></li>
+            </ul>
+        </nav>
+        <div class="mobile-nav-overlay"></div>
+    </header>
+
+    <main class="add-entity-container">
+        <div class="container">
+            <h1 class="page-title">Adaugă o nouă entitate</h1>
+            
+            <div id="success-message" class="success-message" style="display: none;">
+                <p id="success-text"></p>
+            </div>
+
+            <div id="error-message" class="error-message" style="display: none;">
+                <p id="error-text"></p>
+            </div>
+
+            <div class="form-container">
+                <form id="entity-form" class="entity-form">
+                    <div class="form-group">
+                        <label for="entity-name">Numele entității:</label>
+                        <input type="text" id="entity-name" name="name" required placeholder="">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="entity-category">Categoria:</label>
+                        <select id="entity-category" name="category" required>
+                            <option value="">Selectați o categorie</option>
+                            <option value="profesie">Profesii</option>
+                            <option value="institutie">Instituții</option>
+                            <option value="companie">Companii</option>
+                            <option value="produs">Produse</option>
+                            <option value="serviciu">Servicii</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="entity-description">Descriere:</label>
+                        <textarea id="entity-description" name="description" rows="6" required 
+                                  placeholder=""></textarea>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn-submit">
+                            ✓ ADAUGĂ ENTITATEA
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; <span id="current-year"></span> IRI - I Rate It! Toate drepturile rezervate.</p>
+    </footer>
+
+    <script src="auth.js"></script>
+    <script>
+        // Set current year
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+        
+        // Initialize page (optimized)
+        document.addEventListener('DOMContentLoaded', function() {
+            // Quick auth check without delay
+            checkAuthStatus();
+            setupForm();
+            showFooterWhenReady();
+        });
+        
+        function setupForm() {
+            document.getElementById('entity-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const name = document.getElementById('entity-name').value.trim();
+                const category = document.getElementById('entity-category').value;
+                const description = document.getElementById('entity-description').value.trim();
+                
+                if (!name || !category || !description) {
+                    showError('Toate câmpurile sunt obligatorii.');
+                    return;
+                }
+                
+                submitEntity({
+                    name: name,
+                    category: category,
+                    description: description
+                });
+            });
+        }
+        
+        function submitEntity(entityData) {
+            fetch('../backend/api/entities.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    action: 'add',
+                    ...entityData
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showSuccess(data.message);
+                    // Clear form
+                    document.getElementById('entity-form').reset();
+                    
+                    // Redirect to entities list after 2 seconds
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 2000);
+                } else {
+                    showError(data.error || 'Eroare la adăugarea entității');
+                }
+            })
+            .catch(error => {
+                console.error('Error adding entity:', error);
+                showError('Eroare la conectarea cu serverul');
+            });
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('success-message');
+            const successText = document.getElementById('success-text');
+            successText.textContent = message;
+            successDiv.style.display = 'block';
+            
+            // Hide error message if visible
+            document.getElementById('error-message').style.display = 'none';
+            
+            // Scroll to top to show message
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error-message');
+            const errorText = document.getElementById('error-text');
+            errorText.textContent = message;
+            errorDiv.style.display = 'block';
+            
+            // Hide success message if visible
+            document.getElementById('success-message').style.display = 'none';
+            
+            // Scroll to top to show message
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Auto hide after 7 seconds
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 7000);
+        }
+    </script>
+</body>
+</html> 

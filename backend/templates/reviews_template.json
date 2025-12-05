@@ -1,0 +1,26 @@
+[
+  {
+    "entity_id": 1,
+    "reviewer_name": "John Doe",
+    "rating": 5,
+    "review_text": "This is an amazing place!",
+    "pros": "Great service, delicious food",
+    "cons": "A bit expensive"
+  },
+  {
+    "entity_id": 2,
+    "reviewer_name": "Jane Smith",
+    "rating": 4,
+    "review_text": "Good product overall",
+    "pros": "User-friendly, durable",
+    "cons": "Battery life could be better"
+  },
+  {
+    "entity_id": 3,
+    "reviewer_name": "Mike Johnson",
+    "rating": 3,
+    "review_text": "Average read",
+    "pros": "Interesting plot, good characters",
+    "cons": "Slow pacing"
+  }
+]

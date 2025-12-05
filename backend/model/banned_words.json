@@ -1,0 +1,25 @@
+{
+    "inappropriate_words": [
+        "idiot", "idioata", "idioti", "idioate",
+        "idioată", "idioți", 
+        "prost", "proasta", "prosti", "proaste",
+        "proastă", "proști", 
+        "tampit", "tampita", "tampiti", "tampite",
+        "tâmpit", "tâmpită", "tâmpiți", "tâmpite",
+        "fraier", "fraiera", "fraieri", "fraiere",
+        "fraieră", 
+        "nenorocit", "nenorocita", "nenorociti", "nenorocite",
+        "nenorocită", "nenorociți", 
+        "penal", "penala", "penali", "penale",
+        "penală", 
+        "stupid", "stupida", "stupizi", "stupide",
+        "stupidă", 
+        "nemernic", "nemernica", "nemernici", "nemernice",
+        "nemearnică", 
+        "imbecil", "imbecila", "imbecili", "imbecile",
+        "imbeciă",
+        "nesimtit", "nesimtita", "nesimtiti", "nesimtite",
+        "nesimțit","nesimțită", "nesimțiți", "nesimțite"
+    ],
+    "offensive_patterns": []
+}

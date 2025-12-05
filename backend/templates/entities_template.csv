@@ -1,0 +1,4 @@
+name,category,description
+"Example Entity 1","Food","This is an example entity description for a restaurant"
+"Example Entity 2","Technology","This is an example entity description for a technology product"
+"Example Entity 3","Books","This is an example entity description for a book"

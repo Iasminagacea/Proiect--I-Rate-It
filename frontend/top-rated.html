@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top Rated - IRI</title>
+    <link rel="stylesheet" href="styles/styles.css">
+    <link rel="stylesheet" href="styles/dropdown.css">
+    <link rel="stylesheet" href="styles/mobile-menu.css">
+    <link rel="stylesheet" href="styles/nav-icons.css">
+    <link rel="stylesheet" href="styles/enhanced-navbar.css">
+    <link rel="stylesheet" href="styles/top-rated.css">
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <div class="logo">
+                <span class="logo-star">★</span>
+                <span class="logo-text">IRI</span>
+            </div>
+            <div class="logo-details">
+                <span class="logo-subtitle">I Rate It!</span>
+                <div class="logo-stars">
+                    <span>★</span>
+                    <span>★</span>
+                    <span>★</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mobile-menu-toggle" aria-label="Toggle mobile menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        
+        <nav>
+            <ul id="navigation-menu">
+                <li><a href="index.html">Acasă</a></li>
+                <li><a href="top-rated.html" class="active">Top Rated</a></li>
+                <li><a href="categories.html">Categorii</a></li>
+                <li id="add-entity-nav" style="display: none;"><a href="add-entity.html">Adaugă entitate</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li id="profile-nav" style="display: none;"><a href="profile.html">Profil</a></li>
+                <li id="logout-nav" style="display: none;"><a href="#" onclick="logout()">Logout (<span id="username-display"></span>)</a></li>
+                <li id="login-nav"><a href="login.html"><i class="nav-icon login-icon"></i>Login</a></li>
+                <li id="register-nav"><a href="register.html"><i class="nav-icon register-icon"></i>Register</a></li>
+                
+                <li id="admin-dropdown" class="dropdown" style="display: none;">
+                    <a href="#" class="dropdown-toggle">
+                        <i class="nav-icon admin-icon"></i>Admin <span class="caret">▼</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="../backend/controller/admin-entities.php">Entități</a></li>
+                        <li><a href="../backend/controller/admin-reviews.php">Recenzii</a></li>
+                        <li><a href="import.html">Import/Export</a></li>
+                    </ul>
+                </li>
+                
+                <li><a href="documentation.html" class="doc-link">📄 Docs</a></li>
+            </ul>
+        </nav>
+        <div class="mobile-nav-overlay"></div>
+    </header>
+
+    <main class="ranking-container">
+        <h1 class="page-title">Top Entități</h1>
+        
+        <div id="loading-message" class="loading-section">
+            <p>Se încarcă entitățile...</p>
+        </div>
+
+
+
+        <!-- Top Rated Section -->
+        <div id="top-rated-section" class="ranking-section" style="display: none;">
+            <h2>Top cele mai apreciate entități</h2>
+            <ul id="top-rated-list" class="ranking-list">
+                <!-- Top rated entities will be populated here -->
+            </ul>
+            <div class="export-links">
+                <a href="#" onclick="exportTopRated('csv')" class="export-link">Exportă CSV</a>
+                <a href="#" onclick="exportTopRated('pdf')" class="export-link">Exportă PDF</a>
+                <a href="#" onclick="exportTopRated('rss')" class="export-link">Flux RSS</a>
+            </div>
+        </div>
+
+        <!-- Lowest Rated Section -->
+        <div id="lowest-rated-section" class="ranking-section" style="display: none;">
+            <h2>Top cele mai puțin apreciate entități</h2>
+            <ul id="lowest-rated-list" class="ranking-list">
+                <!-- Lowest rated entities will be populated here -->
+            </ul>
+            <div class="export-links">
+                <a href="#" onclick="exportLowestRated('csv')" class="export-link">Exportă CSV</a>
+                <a href="#" onclick="exportLowestRated('pdf')" class="export-link">Exportă PDF</a>
+                <a href="#" onclick="exportLowestRated('rss')" class="export-link">Flux RSS</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; <span id="current-year"></span> IRI - I Rate It! Toate drepturile rezervate.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script src="ajax.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        // Set current year
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+        
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuthStatus();
+            loadAllEntities();
+            showFooterWhenReady();
+        });
+        
+        function loadAllEntities() {
+            // Load all entities without limit to filter by rating
+            fetch('../backend/api/entities.php?action=all')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        displayRankings(data.entities);
+                    } else {
+                        document.getElementById('loading-message').textContent = 'Eroare la încărcarea entităților.';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading entities:', error);
+                    document.getElementById('loading-message').textContent = 'Eroare la încărcarea entităților.';
+                });
+        }
+        
+        function displayRankings(entities) {
+            // Hide loading message
+            document.getElementById('loading-message').style.display = 'none';
+            
+            // Show sections
+            document.getElementById('top-rated-section').style.display = 'block';
+            document.getElementById('lowest-rated-section').style.display = 'block';
+            
+            if (entities.length === 0) {
+                document.getElementById('top-rated-list').innerHTML = '<li class="no-data">Nu există entități evaluate.</li>';
+                document.getElementById('lowest-rated-list').innerHTML = '<li class="no-data">Nu există entități evaluate.</li>';
+                return;
+            }
+              // Filter entities with high ratings (4+ stars) and get only top 3
+            const highRatedEntities = entities
+                .filter(entity => parseFloat(entity.avg_rating) >= 4.0)
+                .sort((a, b) => {
+                    if (b.avg_rating === a.avg_rating) {
+                        return b.review_count - a.review_count;
+                    }
+                    return b.avg_rating - a.avg_rating;
+                })
+                .slice(0, 3);
+              // Filter entities with low ratings (less than 2 stars) - including those with no reviews (0 rating)
+            const lowRatedEntities = entities
+                .filter(entity => parseFloat(entity.avg_rating) < 2.0)
+                .sort((a, b) => {
+                    if (a.avg_rating === b.avg_rating) {
+                        return b.review_count - a.review_count;
+                    }
+                    return a.avg_rating - b.avg_rating;
+                })
+                .slice(0, 3);
+            
+            // Display high rated entities
+            displayEntityList(highRatedEntities, 'top-rated-list', true);
+            
+            // Display low rated entities
+            displayEntityList(lowRatedEntities, 'lowest-rated-list', false);
+        }
+        
+        function displayEntityList(entities, containerId, isTopRated) {
+            const container = document.getElementById(containerId);
+            const categoryNames = {
+                'profesie': 'Profesii',
+                'institutie': 'Instituții',
+                'companie': 'Companii',
+                'produs': 'Produse',
+                'serviciu': 'Servicii'
+            };
+            
+            const entitiesHTML = entities.map((entity, index) => {
+                const rank = index + 1;
+                const rating = parseFloat(entity.avg_rating);
+                
+                return `
+                    <li class="ranking-item">
+                        <div class="ranking-position">${rank}</div>
+                        <div class="ranking-entity-info">
+                            <h3 class="ranking-entity-name">
+                                <a href="entity-detail.html?id=${entity.id}">
+                                    ${escapeHtml(entity.name)}
+                                </a>
+                            </h3>
+                            <div class="ranking-entity-category">
+                                ${categoryNames[entity.category] || entity.category.charAt(0).toUpperCase() + entity.category.slice(1)}
+                            </div>
+                        </div>
+                        <div class="ranking-rating">
+                            <div class="ranking-stars">${generateStars(rating)}</div>
+                            <div class="ranking-value">${rating.toFixed(1)}</div>
+                            <div class="ranking-count">${entity.review_count} evaluări</div>
+                        </div>
+                    </li>
+                `;
+            }).join('');
+            
+            container.innerHTML = entitiesHTML;
+        }
+          // Export functions
+        function exportTopRated(format) {
+            if (format === 'rss') {
+                window.open(`../frontend/rss.php?type=toprated`, '_blank');
+            } else {
+                window.location.href = `../frontend/export.php?type=toprated&format=${format}`;
+            }
+        }
+        
+        function exportLowestRated(format) {
+            if (format === 'rss') {
+                window.open(`../frontend/rss.php?type=disliked`, '_blank');
+            } else {
+                window.location.href = `../frontend/export.php?type=disliked&format=${format}`;
+            }
+        }
+
+         // Helper functions
+         function generateStars(rating) {
+             const rate = parseFloat(rating) || 0;
+             const fullStars = Math.floor(rate);
+             const hasHalfStar = rate % 1 >= 0.5;
+             const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
+             
+             return '★'.repeat(fullStars) + 
+                    (hasHalfStar ? '☆' : '') + 
+                    '☆'.repeat(emptyStars);
+         }
+
+         function escapeHtml(text) {
+             const div = document.createElement('div');
+             div.textContent = text || '';
+             return div.innerHTML;
+         }
+         
+
+    </script>
+</body>
+</html> 

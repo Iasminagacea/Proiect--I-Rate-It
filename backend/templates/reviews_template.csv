@@ -1,0 +1,4 @@
+entity_id,reviewer_name,rating,review_text,pros,cons
+1,"John Doe",5,"This is an amazing place!","Great service, delicious food","A bit expensive"
+2,"Jane Smith",4,"Good product overall","User-friendly, durable","Battery life could be better"
+3,"Mike Johnson",3,"Average read","Interesting plot, good characters","Slow pacing"

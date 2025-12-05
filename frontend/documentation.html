@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentație - IRI</title>
+    <link rel="stylesheet" href="styles/styles.css">
+    <link rel="stylesheet" href="styles/dropdown.css">
+    <link rel="stylesheet" href="styles/mobile-menu.css">
+    <link rel="stylesheet" href="styles/nav-icons.css">
+    <link rel="stylesheet" href="styles/enhanced-navbar.css">
+    <style>
+        .documentation-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+            background: white;
+        }
+
+        .doc-header {
+            margin-bottom: 2rem;
+        }
+
+        .doc-header h1 {
+            color: var(--text-color);
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .doc-section {
+            margin: 2rem 0;
+        }
+
+        .doc-section h2 {
+            color: var(--text-color);
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .doc-section h3 {
+            color: var(--text-color);
+            font-size: 1.2rem;
+            margin: 1.5rem 0 0.5rem 0;
+            font-weight: 500;
+        }
+
+        .doc-section p {
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            color: var(--text-color);
+        }
+
+        .doc-section ul {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .doc-section li {
+            margin: 0.3rem 0;
+            color: var(--text-color);
+        }
+
+        .code-block {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            padding: 1rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+
+        .api-endpoint {
+            background: #f8f9fa;
+            padding: 0.5rem;
+            border-radius: 4px;
+            margin: 0.5rem 0;
+            font-family: monospace;
+        }
+
+        .api-endpoint code {
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .documentation-container {
+                padding: 1rem;
+            }
+
+            .doc-header h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <div class="logo">
+                <span class="logo-star">★</span>
+                <span class="logo-text">IRI</span>
+            </div>
+            <div class="logo-details">
+                <span class="logo-subtitle">I Rate It!</span>
+                <div class="logo-stars">
+                    <span>★</span>
+                    <span>★</span>
+                    <span>★</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mobile-menu-toggle" aria-label="Toggle mobile menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        
+        <nav>
+            <ul id="navigation-menu">
+                <li><a href="index.html">Acasă</a></li>
+                <li><a href="top-rated.html">Top Rated</a></li>
+                <li><a href="categories.html">Categorii</a></li>
+                <li id="add-entity-nav" style="display: none;"><a href="add-entity.html">Adaugă entitate</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li id="profile-nav" style="display: none;"><a href="profile.html">Profil</a></li>
+                <li id="logout-nav" style="display: none;"><a href="#" onclick="logout()">Logout (<span id="username-display"></span>)</a></li>
+                <li id="login-nav"><a href="login.html"><i class="nav-icon login-icon"></i>Login</a></li>
+                <li id="register-nav"><a href="register.html"><i class="nav-icon register-icon"></i>Register</a></li>
+                
+                <li id="admin-dropdown" class="dropdown" style="display: none;">
+                    <a href="#" class="dropdown-toggle">
+                        <i class="nav-icon admin-icon"></i>Admin <span class="caret">▼</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="../backend/controller/admin-entities.php">Entități</a></li>
+                        <li><a href="../backend/controller/admin-reviews.php">Recenzii</a></li>
+                        <li><a href="import.html">Import/Export</a></li>
+                    </ul>
+                </li>
+                
+                <li><a href="documentation.html" class="doc-link active">📄 Docs</a></li>
+            </ul>
+        </nav>
+        <div class="mobile-nav-overlay"></div>
+    </header>
+
+    <main>
+        <div class="documentation-container">
+            <div class="doc-header">
+                <h1>IRI - I Rate It! Documentation</h1>
+            </div>
+
+            <section class="doc-section">
+                <h2>About IRI</h2>
+                <p>IRI (I Rate It) is a web-based platform that allows users to rate and review various entities. The application follows a modern web architecture with a responsive design and secure implementation.</p>
+            </section>
+
+            <section class="doc-section">
+                <h2>Technical Implementation</h2>
+                
+                <h3>Server-side Implementation:</h3>
+                <p>The application is built with PHP (no frameworks) as the backend language and PostgreSQL as the database system.</p>
+                
+                <h3>Web Services Architecture:</h3>
+                <p>The application uses an API-based architecture with asynchronous AJAX requests for dynamic content loading without page refreshes.</p>
+                
+                <h3>Front-end:</h3>
+                <p>Modern HTML5, CSS3, and JavaScript (ES6+) for interactive user interfaces with responsive design principles.</p>
+                
+                <h3>Data Import/Export:</h3>
+                <p>Support for importing and exporting data in CSV and JSON formats, as well as PDF export functionality.</p>
+                
+                <h3>Administration Module:</h3>
+                <p>Dedicated admin section for managing entities, reviews, and users with advanced filtering capabilities.</p>
+            </section>
+
+            <section class="doc-section">
+                <h2>User Guide</h2>
+                
+                <h3>General Navigation</h3>
+                <ul>
+                    <li><strong>Home:</strong> Browse all entities in the system</li>
+                    <li><strong>Top Rated:</strong> View the highest-rated entities</li>
+                    <li><strong>Categories:</strong> Browse entities by category</li>
+                    <li><strong>Dashboard:</strong> View statistics and summary information</li>
+                    <li><strong>Profile:</strong> Manage your user profile and reviews (for logged-in users)</li>
+                </ul>
+                
+                <h3>Adding Reviews</h3>
+                <ol>
+                    <li>Navigate to an entity's detail page</li>
+                    <li>Click the "Add Review" button</li>
+                    <li>Fill out the review form with rating, text, pros, and cons</li>
+                    <li>Submit the review for publication</li>
+                </ol>
+                
+                <h3>Managing Your Reviews</h3>
+                <ul>
+                    <li>Access your profile page to view all your reviews</li>
+                    <li>Edit or delete your existing reviews</li>
+                    <li>View statistics about your reviewing activity</li>
+                </ul>
+            </section>
+
+            <section class="doc-section">
+                <h2>Admin Guide</h2>
+                
+                <h3>Entity Management</h3>
+                <ul>
+                    <li><strong>Add Entities:</strong> Create new entities with detailed information</li>
+                    <li><strong>Edit Entities:</strong> Modify existing entity details</li>
+                    <li><strong>Delete Entities:</strong> Remove entities from the system</li>
+                </ul>
+                
+                <h3>Review Management</h3>
+                <ul>
+                    <li><strong>Moderate Reviews:</strong> Review and approve/reject user submissions</li>
+                    <li><strong>Manage Reviews:</strong> Moderate reviews across the platform</li>
+                </ul>
+                
+                <h3>Import/Export</h3>
+                <ul>
+                    <li><strong>Import/Export:</strong> Bulk import and export data in CSV and JSON formats</li>
+                </ul>
+            </section>
+
+            <section class="doc-section">
+                <h2>API Documentation</h2>
+                <p>The IRI platform provides a RESTful API for programmatic access to entities and reviews.</p>
+                
+                <h3>Endpoints</h3>
+                <ul>
+                    <li><div class="api-endpoint"><code>GET /api.php/entities</code> - List all entities</div></li>
+                    <li><div class="api-endpoint"><code>GET /api.php/entities/{id}</code> - Get entity details</div></li>
+                    <li><div class="api-endpoint"><code>GET /api.php/entities/{id}/reviews</code> - Get reviews for an entity</div></li>
+                    <li><div class="api-endpoint"><code>POST /api.php/reviews</code> - Add a new review</div></li>
+                    <li><div class="api-endpoint"><code>GET /api.php/categories</code> - List all categories</div></li>
+                </ul>
+                
+                <h3>Response Format</h3>
+                <p>All API responses are in JSON format with the following structure:</p>
+                
+                <div class="code-block">
+{
+    "status": "success",
+    "data": [
+        // Response data here
+    ]
+}
+                </div>
+            </section>
+
+            <section class="doc-section">
+                <h2>Data Formats</h2>
+                
+                <h3>CSV Templates</h3>
+                <p>CSV templates are available for importing:</p>
+                <ul>
+                    <li>Entity CSV Template</li>
+                    <li>Review CSV Template</li>
+                </ul>
+                
+                <h3>JSON Templates</h3>
+                <p>JSON templates are available for importing:</p>
+                <ul>
+                    <li>Entity JSON Template</li>
+                    <li>Review JSON Template</li>
+                </ul>
+            </section>
+
+            <section class="doc-section">
+                <h2>Technologies Used</h2>
+                <ul>
+                    <li><strong>Backend:</strong> PHP 7.4+</li>
+                    <li><strong>Database:</strong> PostgreSQL 12+</li>
+                    <li><strong>Frontend:</strong> HTML5, CSS3, JavaScript (ES6+)</li>
+                    <li><strong>PDF Generation:</strong> TCPDF</li>
+                    <li><strong>AJAX:</strong> Fetch API</li>
+                </ul>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; <span id="current-year"></span> IRI - I Rate It! Toate drepturile rezervate.</p>
+    </footer>
+
+    <script src="ajax.js"></script>
+    <script src="script.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        // Set current year
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+        
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuthStatus();
+            showFooterWhenReady();
+        });
+    </script>
+</body>
+</html> 
